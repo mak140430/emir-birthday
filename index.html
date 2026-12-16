@@ -81,12 +81,24 @@
   }
   input[type=text]:focus { border-color: var(--red); }
 
-  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .choice button {
-    font: inherit; font-size: 15px; padding: 12px 8px; border-radius: 10px;
-    border: 1.5px solid #c9c4b8; background: #fbfaf7; color: var(--ink); cursor: pointer;
+  .choice { display: grid; gap: 10px; }
+  .choice label {
+    display: flex; align-items: center; gap: 12px; margin: 0;
+    font-size: 17px; color: var(--ink); cursor: pointer;
+    padding: 13px 14px; border: 1.5px solid #c9c4b8; border-radius: 10px; background: #fbfaf7;
   }
-  .choice button[aria-pressed=true] { border-color: var(--red); background: var(--red); color: #fff; }
+  .choice label:has(input:checked) { border-color: var(--red); }
+  .choice input {
+    appearance: none; -webkit-appearance: none; margin: 0; flex: none;
+    width: 24px; height: 24px; border: 2px solid #b5ae9f; border-radius: 6px; background: #fff;
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .choice input:checked { border-color: var(--red); background: var(--red); }
+  .choice input:checked::after {
+    content: ""; width: 6px; height: 11px; margin-top: -3px;
+    border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+  }
+  .choice input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
   .stepper { display: flex; align-items: center; justify-content: center; gap: 22px; }
   .stepper button {
@@ -122,21 +134,19 @@
 
 <section class="card" aria-live="polite">
   <form id="form" novalidate>
-    <h1>Придёте?</h1>
-
     <div class="field">
       <label for="name">Ваше имя</label>
       <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
     </div>
 
     <div class="field">
-      <div class="choice" role="group" aria-label="Придёте?">
-        <button type="button" data-attending="yes" aria-pressed="true">Придём</button>
-        <button type="button" data-attending="no" aria-pressed="false">Не сможем</button>
+      <div class="choice" role="radiogroup" aria-label="Придёте?">
+        <label><input type="radio" name="attending" value="yes"> Приду обязательно</label>
+        <label><input type="radio" name="attending" value="no"> К сожалению, не смогу</label>
       </div>
     </div>
 
-    <div class="field" id="count-field">
+    <div class="field" id="count-field" hidden>
       <span class="label" id="count-label">Сколько вас будет, включая вас</span>
       <div class="stepper" role="group" aria-labelledby="count-label">
         <button type="button" id="minus" aria-label="Меньше">−</button>
@@ -163,7 +173,7 @@
   const MAX = 15;
   const $ = (id) => document.getElementById(id);
   const form = $("form"), done = $("done"), err = $("error");
-  const state = { attending: "yes", count: 1 };
+  const state = { attending: null, count: 1 };
 
   // Sound toggle
   const video = $("video");
@@ -176,13 +186,14 @@
   });
 
   // Attending choice
-  const choiceBtns = document.querySelectorAll("[data-attending]");
+  const choices = document.querySelectorAll("input[name=attending]");
   function setAttending(v) {
     state.attending = v;
-    choiceBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.attending === v)));
+    choices.forEach((c) => (c.checked = c.value === v));
     $("count-field").hidden = v !== "yes";
+    err.hidden = true;
   }
-  choiceBtns.forEach((b) => b.addEventListener("click", () => setAttending(b.dataset.attending)));
+  choices.forEach((c) => c.addEventListener("change", () => setAttending(c.value)));
 
   // Guest count
   function setCount(n) {
@@ -227,6 +238,11 @@
       err.textContent = "Пожалуйста, напишите ваше имя.";
       err.hidden = false;
       $("name").focus();
+      return;
+    }
+    if (!state.attending) {
+      err.textContent = "Отметьте, придёте ли вы.";
+      err.hidden = false;
       return;
     }
     if (!ENDPOINT.startsWith("https://")) {
