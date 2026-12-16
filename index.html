@@ -120,13 +120,39 @@
   .link { background: none; border: 0; font: inherit; font-size: 14px; color: var(--olive);
           text-decoration: underline; cursor: pointer; margin-top: 14px; padding: 6px; }
   [hidden] { display: none !important; }
+
+  body.locked { overflow: hidden; }
+  .cover {
+    position: fixed; inset: 0; z-index: 10; border: 0; padding: 0; cursor: pointer;
+    background: repeating-linear-gradient(90deg, var(--cream) 0 34px, var(--slate) 34px 70px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    transition: opacity .45s ease;
+  }
+  .cover.opening { opacity: 0; pointer-events: none; }
+  .cover img {
+    height: min(68svh, calc((100vw - 56px) * 1.791)); aspect-ratio: 1072 / 1920;
+    border-radius: 14px; box-shadow: 0 10px 30px rgba(40, 50, 50, .25);
+  }
+  .cover span {
+    font: 700 17px Rubik, sans-serif; text-transform: uppercase; letter-spacing: .04em;
+    background: var(--red); color: #fff; padding: 15px 28px; border-radius: 12px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  @media (prefers-reduced-motion: reduce) { .cover span { animation: none; } }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<button class="cover" id="cover" type="button">
+  <img src="poster.jpg" alt="">
+  <span>Открыть приглашение</span>
+</button>
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
 
 <div class="video-wrap">
-  <video id="video" src="invite.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto"></video>
-  <button class="sound" id="sound" type="button" aria-label="Включить звук">
+  <video id="video" src="invite.mp4" poster="poster.jpg" muted loop playsinline preload="auto"></video>
+  <button class="sound" id="sound" type="button" aria-label="Включить звук" hidden>
     <svg id="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
     <svg id="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
   </button>
@@ -175,14 +201,25 @@
   const form = $("form"), done = $("done"), err = $("error");
   const state = { attending: null, count: 1 };
 
-  // Sound toggle
-  const video = $("video");
+  // Cover: the tap is what lets the browser start the music
+  const video = $("video"), music = $("music");
+  function showSoundState() {
+    // SVG elements ignore the .hidden property, so toggle the attribute
+    $("icon-on").toggleAttribute("hidden", music.muted);
+    $("icon-off").toggleAttribute("hidden", !music.muted);
+    $("sound").setAttribute("aria-label", music.muted ? "Включить звук" : "Выключить звук");
+  }
+  $("cover").addEventListener("click", () => {
+    video.play();
+    music.play().then(() => { $("sound").hidden = false; showSoundState(); }).catch(() => {});
+    $("cover").classList.add("opening");
+    document.body.classList.remove("locked");
+    setTimeout(() => $("cover").remove(), 500);
+  });
   $("sound").addEventListener("click", () => {
-    video.muted = !video.muted;
-    if (!video.muted) video.play();
-    $("icon-on").hidden = video.muted;
-    $("icon-off").hidden = !video.muted;
-    $("sound").setAttribute("aria-label", video.muted ? "Включить звук" : "Выключить звук");
+    music.muted = !music.muted;
+    if (!music.muted) music.play();
+    showSoundState();
   });
 
   // Attending choice
