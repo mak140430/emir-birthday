@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Эмиру 1 год — приглашение</title>
+<meta property="og:title" content="Эмиру 1 год 🎉">
+<meta property="og:description" content="20 декабря, 15:00 · Ресторан «Зодиак». Ответьте, придёте ли вы.">
+<meta property="og:image" content="poster.jpg">
+<meta name="theme-color" content="#f3ecdc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Mono&family=Rubik:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f3ecdc;
+    --paper: #ebe8e1;
+    --slate: #8fa3a5;
+    --red: #d2334b;
+    --olive: #6f8a2a;
+    --ink: #3a3a36;
+    --tape: #9cc46b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100svh;
+    font-family: "PT Mono", ui-monospace, monospace;
+    color: var(--ink);
+    background:
+      repeating-linear-gradient(90deg,
+        var(--cream) 0 34px, var(--slate) 34px 70px);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 16px 14px calc(40px + env(safe-area-inset-bottom));
+  }
+  .video-wrap {
+    position: relative;
+    height: min(80svh, calc((100vw - 28px) * 1.791));
+    aspect-ratio: 1072 / 1920;
+    max-width: 100%;
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(40, 50, 50, .25);
+    background: var(--paper);
+  }
+  video { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .sound {
+    position: absolute; right: 10px; bottom: 10px;
+    width: 40px; height: 40px; border-radius: 50%; border: 0;
+    background: rgba(255,255,255,.85); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .sound svg { width: 20px; height: 20px; }
+
+  .card {
+    position: relative;
+    width: min(100%, 420px);
+    margin-top: 28px;
+    background: var(--paper);
+    padding: 34px 22px 30px;
+    box-shadow: 0 8px 24px rgba(40, 50, 50, .2);
+    /* scalloped bottom edge, like the note in the video */
+    -webkit-mask: radial-gradient(9px at 50% 100%, #0000 98%, #000) 50% / 22px 100%;
+            mask: radial-gradient(9px at 50% 100%, #0000 98%, #000) 50% / 22px 100%;
+  }
+  .card::before {
+    content: ""; position: absolute; top: -8px; left: 50%;
+    width: 84px; height: 26px; transform: translateX(-50%) rotate(-3deg);
+    background: var(--tape); opacity: .9;
+  }
+  h1 {
+    font-family: Rubik, system-ui, sans-serif; font-weight: 700;
+    color: var(--red); text-transform: uppercase; text-align: center;
+    font-size: 24px; line-height: 1.15; margin: 0 0 22px; letter-spacing: .02em;
+  }
+  label, .label { display: block; color: var(--olive); font-size: 14px; margin-bottom: 8px; }
+  .field { margin-bottom: 20px; }
+  input[type=text] {
+    width: 100%; font: inherit; font-size: 17px; color: var(--ink);
+    padding: 12px 14px; border: 1.5px solid #c9c4b8; border-radius: 10px;
+    background: #fbfaf7; outline: none;
+  }
+  input[type=text]:focus { border-color: var(--red); }
+
+  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice button {
+    font: inherit; font-size: 15px; padding: 12px 8px; border-radius: 10px;
+    border: 1.5px solid #c9c4b8; background: #fbfaf7; color: var(--ink); cursor: pointer;
+  }
+  .choice button[aria-pressed=true] { border-color: var(--red); background: var(--red); color: #fff; }
+
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 22px; }
+  .stepper button {
+    width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid #c9c4b8;
+    background: #fbfaf7; font: 600 24px Rubik, sans-serif; color: var(--ink); cursor: pointer;
+  }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .stepper output { font: 700 34px Rubik, sans-serif; color: var(--red); min-width: 2ch; text-align: center; }
+
+  .submit {
+    width: 100%; font: 700 17px Rubik, sans-serif; text-transform: uppercase; letter-spacing: .04em;
+    padding: 15px; border: 0; border-radius: 12px; background: var(--red); color: #fff; cursor: pointer;
+  }
+  .submit:disabled { opacity: .6; cursor: default; }
+  .error { color: var(--red); font-size: 14px; margin: 12px 0 0; text-align: center; }
+
+  .done { text-align: center; }
+  .done p { margin: 0 0 6px; font-size: 16px; }
+  .link { background: none; border: 0; font: inherit; font-size: 14px; color: var(--olive);
+          text-decoration: underline; cursor: pointer; margin-top: 14px; padding: 6px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="video-wrap">
+  <video id="video" src="invite.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto"></video>
+  <button class="sound" id="sound" type="button" aria-label="Включить звук">
+    <svg id="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m23 9-6 6M17 9l6 6"/></svg>
+    <svg id="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+  </button>
+</div>
+
+<section class="card" aria-live="polite">
+  <form id="form" novalidate>
+    <h1>Придёте?</h1>
+
+    <div class="field">
+      <label for="name">Ваше имя</label>
+      <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required>
+    </div>
+
+    <div class="field">
+      <div class="choice" role="group" aria-label="Придёте?">
+        <button type="button" data-attending="yes" aria-pressed="true">Придём</button>
+        <button type="button" data-attending="no" aria-pressed="false">Не сможем</button>
+      </div>
+    </div>
+
+    <div class="field" id="count-field">
+      <span class="label" id="count-label">Сколько вас будет, включая вас</span>
+      <div class="stepper" role="group" aria-labelledby="count-label">
+        <button type="button" id="minus" aria-label="Меньше">−</button>
+        <output id="count">1</output>
+        <button type="button" id="plus" aria-label="Больше">+</button>
+      </div>
+    </div>
+
+    <button class="submit" id="submit" type="submit">Отправить</button>
+    <p class="error" id="error" hidden></p>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h1 id="done-title"></h1>
+    <p id="done-text"></p>
+    <button class="link" id="edit" type="button">Изменить ответ</button>
+  </div>
+</section>
+
+<script>
+  // ⬇️ Paste your Google Apps Script web app URL here (ends with /exec)
+  const ENDPOINT = "PASTE_YOUR_WEB_APP_URL_HERE";
+
+  const MAX = 15;
+  const $ = (id) => document.getElementById(id);
+  const form = $("form"), done = $("done"), err = $("error");
+  const state = { attending: "yes", count: 1 };
+
+  // Sound toggle
+  const video = $("video");
+  $("sound").addEventListener("click", () => {
+    video.muted = !video.muted;
+    if (!video.muted) video.play();
+    $("icon-on").hidden = video.muted;
+    $("icon-off").hidden = !video.muted;
+    $("sound").setAttribute("aria-label", video.muted ? "Включить звук" : "Выключить звук");
+  });
+
+  // Attending choice
+  const choiceBtns = document.querySelectorAll("[data-attending]");
+  function setAttending(v) {
+    state.attending = v;
+    choiceBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.attending === v)));
+    $("count-field").hidden = v !== "yes";
+  }
+  choiceBtns.forEach((b) => b.addEventListener("click", () => setAttending(b.dataset.attending)));
+
+  // Guest count
+  function setCount(n) {
+    state.count = Math.min(MAX, Math.max(1, n));
+    $("count").textContent = state.count;
+    $("minus").disabled = state.count <= 1;
+    $("plus").disabled = state.count >= MAX;
+  }
+  $("minus").addEventListener("click", () => setCount(state.count - 1));
+  $("plus").addEventListener("click", () => setCount(state.count + 1));
+
+  // One id per device, so a changed answer updates the same row instead of adding a new one
+  function deviceId() {
+    let id = localStorage.getItem("rsvp-id");
+    if (!id) {
+      id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+      localStorage.setItem("rsvp-id", id);
+    }
+    return id;
+  }
+
+  function showDone(saved) {
+    const yes = saved.attending === "yes";
+    $("done-title").textContent = yes ? "Ждём вас!" : "Жаль!";
+    $("done-text").textContent = yes
+      ? `${saved.name}, вас будет ${saved.count}. До встречи 20 декабря в 15:00!`
+      : `${saved.name}, спасибо, что предупредили.`;
+    form.hidden = true;
+    done.hidden = false;
+  }
+
+  $("edit").addEventListener("click", () => {
+    done.hidden = true;
+    form.hidden = false;
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    const name = $("name").value.trim();
+    if (!name) {
+      err.textContent = "Пожалуйста, напишите ваше имя.";
+      err.hidden = false;
+      $("name").focus();
+      return;
+    }
+    if (!ENDPOINT.startsWith("https://")) {
+      err.textContent = "Форма ещё не подключена.";
+      err.hidden = false;
+      console.error("Set ENDPOINT in index.html to your Apps Script web app URL.");
+      return;
+    }
+
+    const saved = { name, attending: state.attending, count: state.attending === "yes" ? state.count : 0 };
+    const body = new URLSearchParams({ id: deviceId(), ...saved, count: String(saved.count) });
+
+    $("submit").disabled = true;
+    $("submit").textContent = "Отправляем…";
+    try {
+      // no-cors: Apps Script redirects across origins; the request still reaches the sheet
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
+      localStorage.setItem("rsvp", JSON.stringify(saved));
+      showDone(saved);
+    } catch {
+      err.textContent = "Не удалось отправить. Проверьте интернет и попробуйте ещё раз.";
+      err.hidden = false;
+    } finally {
+      $("submit").disabled = false;
+      $("submit").textContent = "Отправить";
+    }
+  });
+
+  // Returning guest: show their answer, prefill the form for editing
+  const prev = JSON.parse(localStorage.getItem("rsvp") || "null");
+  if (prev) {
+    $("name").value = prev.name;
+    setAttending(prev.attending);
+    setCount(prev.count || 1);
+    showDone(prev);
+  } else {
+    setCount(1);
+  }
+</script>
+</body>
+</html>
